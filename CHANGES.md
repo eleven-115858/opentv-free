@@ -14,7 +14,7 @@
 | 使用统计上报 | `shared/tracking-guards.ts` |
 | 不开源的 `@powerformer/vela-cli`、`@powerformer/prism-client` | `package.json` `server/pricing-client.ts` |
 | 原公司的自动发布流程 | `.github/workflows/`（已删） |
-| 原公司的维护人名单、问题模板、投稿和安全联系方式 | `.github/` `CONTRIBUTING.md` `CODE_OF_CONDUCT.md` `SECURITY.md`（已删） |
+| 原公司的维护人名单、问题模板、投稿和安全联系方式、官方版安装说明 | `.github/` `CONTRIBUTING.md` `CODE_OF_CONDUCT.md` `SECURITY.md` `install.md`（已删） |
 
 ## 加上的
 - `extras/h3-cloud-gpu/`：云显卡对接工具，单独按 AGPL-3.0 开源。
