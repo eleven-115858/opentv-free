@@ -776,19 +776,9 @@ export function sharedOpenDesignCredentialsDir() {
   return sharedVelaHome(process.env);
 }
 
+// Free edition: the proprietary account connector is not included or started.
 export async function resolveVelaBinary(): Promise<string | null> {
-  const windows = process.platform === 'win32';
-  const native = windows ? 'vela.exe' : 'vela';
-  const shim = windows ? 'vela.cmd' : 'vela';
-  const local = import.meta.url.endsWith('.mjs')
-    ? path.join(REPO_ROOT, 'connector', native)
-    : path.resolve(process.cwd(), 'node_modules', '.bin', shim);
-  return (await findExecutable([
-    process.env.OPENTV_VELA_BIN,
-    process.env.VELA_BIN,
-    local,
-    ...pathCandidates(windows ? [native, shim] : [native]),
-  ])) ?? null;
+  return null;
 }
 
 function isolatedVelaHome() {

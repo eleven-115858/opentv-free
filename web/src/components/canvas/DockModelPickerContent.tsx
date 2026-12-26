@@ -2,7 +2,6 @@ import { useI18n } from '@/store/useI18n';
 import { LoginButton } from '../common/LoginButton';
 import React, { useState } from 'react';
 import { useMembership } from '../billing/useMembership';
-import { benefitLabel } from '../billing/MembershipView';
 import RiArrowRightUpLine from 'open-design-ui/icons/arrow-right-up-line';
 import RiCheckLine from 'open-design-ui/icons/check-line';
 import RiLockLine from 'open-design-ui/icons/lock-line';
@@ -189,7 +188,6 @@ export const DockModelPickerContent: React.FC<DockModelPickerContentProps> = ({
       {top ? <Button variant="plain" size="xs" aria-expanded={open} onClick={() => setExpanded(open ? undefined : m.id)}>
         {tag} ⓘ
       </Button> : <span className="otv-model-tag" data-tone="value">{tag}</span>}
-      {top && open && benefits.map(g => <div className="tm-picker-info" key={JSON.stringify(g)}>{benefitLabel(g, view)}</div>)}
     </div>;
   };
 

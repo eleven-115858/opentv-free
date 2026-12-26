@@ -1,6 +1,4 @@
-import { lazy, Suspense, use } from 'react';
-import { PortalContainer } from '../productRoot';
-import { isHostChromeMode } from '../utils/hostChrome';
+import { lazy, Suspense } from 'react';
 import {
   Navigate,
   createBrowserRouter,
@@ -20,7 +18,6 @@ import {
   McpPage,
   NotFoundPage,
   PluginsPage,
-  PricingPage,
   ProjectsPage,
   RemakePage,
   SettingsPage,
@@ -36,11 +33,6 @@ const LazyRootRouteErrorBoundary = lazy(() =>
     default: m.RootRouteErrorBoundary,
   })),
 );
-
-function PricingRoute() {
-  const enabled = useAppStore(s => s.runtimeConfig.featureFlags.pricingPageEnabled);
-  return use(PortalContainer) || isHostChromeMode() || !enabled ? <NotFoundPage /> : <PricingPage />;
-}
 
 function ProjectIndexRedirect() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -94,11 +86,8 @@ export const appRoutes: RouteObject[] = [
           { path: 'assets', element: <AssetsPage /> },
           { path: 'mcp-hub', element: <McpPage /> },
           { path: 'plugins', element: <PluginsPage /> },
-          { path: 'pricing', element: <PricingRoute /> },
           { path: 'usage', element: <UsagePage /> },
-          { path: 'academy', element: <CommunityPage mode="academy" /> },
           { path: 'featured', element: <CommunityPage mode="featured" /> },
-          { path: 'challenge', element: <CommunityPage mode="challenge" /> },
           { path: 'skills', element: <SkillsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

@@ -10,7 +10,6 @@ import { BUILD_VERSION } from '@shared/app-version';
 import { API_ENV } from '@shared/api-environment';
 import { apiEnvironment, appUpdates, diagnostics, getHost } from '../../host';
 import { desktopAppVersion } from './desktopVersion';
-import { CommunityChat } from '../common/CommunityChat';
 import { ConfirmBillingWorkspace } from '../common/ConfirmBillingWorkspace';
 import { WorkspaceBillingActions } from '../common/WorkspaceBillingActions';
 import { useScopedTimeout } from '../common/useScopedTimeout';
@@ -68,7 +67,7 @@ export function SettingsCenter() {
   const t = useI18n();
   const isZh = locale === 'zh-CN';
   const theme = useAppStore((s) => s.theme);
-  const section = useAppStore(s => s.settingsSection === 'openskydive' && s.runtimeConfig.killSwitches?.openSkydive === false ? 'account' : s.settingsSection);
+  const section = useAppStore(s => s.settingsSection === 'openskydive' && s.runtimeConfig.killSwitches?.openSkydive === false || s.settingsSection === 'account' ? 'providers' : s.settingsSection);
   const setSettingsSection = useAppStore((s) => s.setSettingsSection);
   const closeSettings = useAppStore((s) => s.closeSettings);
 
@@ -243,368 +242,6 @@ export function SettingsCenter() {
       return <LocalAgentsSection />;
     }
 
-    if (section === 'account') {
-      const accountAvatarInitial = accountStatus?.signedIn
-        ? (accountStatus.displayName || accountStatus.email || 'O').slice(0, 1).toUpperCase()
-        : 'L';
-      const scope = formatWorkspaceScope(accountStatus, isZh);
-      const billing = accountStatus?.billing;
-      const workspaces = accountStatus?.workspaces ?? [];
-      const activeWorkspaceId =
-        accountStatus?.workspaceId ??
-        accountStatus?.activeWorkspace?.workspaceId ??
-        workspaces[0]?.workspaceId ??
-        '';
-
-      return (
-        <div className="otv-sc-page">
-          <div className="otv-sc-page-inner">
-            <div className="otv-sc-page-header">
-              <h1 className="otv-sc-page-title">{isZh ? '账号' : 'Account'}</h1>
-              <p className="otv-sc-page-desc">
-                {isZh
-                  ? '登录 OpenDesign 账号后，可一键使用所有内置 Agent 与多模态模型，并同步个人或团队工作区余额；不登录也可完全使用本地 BYOK 供应商。'
-                  : 'Sign in with OpenDesign to unlock cloud Agents, multimodal models, and personal or team workspace balances, or stay local with your own API keys.'}
-              </p>
-            </div>
-
-            <div className="otv-sc-card">
-              <div className="otv-sc-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--od-space-12)', minWidth: 0, flex: '1 1 auto' }}>
-                  {accountStatus?.signedIn ? (
-                    <Avatar
-                      size="md"
-                      variant="accent"
-                      fallback={accountAvatarInitial}
-                      alt={accountStatus.displayName || accountStatus.email || BRAND.displayName}
-                    />
-                  ) : (
-                    <ProviderAvatar providerId="opendesign" size="lg" />
-                  )}
-                  <div className="otv-sc-row-info">
-                    <div className="otv-sc-detail-title-row">
-                      <span className="otv-sc-row-label">
-                        {accountStatus?.signedIn
-                          ? accountStatus.displayName || accountStatus.email || 'OpenDesign User'
-                          : loginPolling
-                            ? (isZh ? '正在同步登录状态…' : 'Checking sign-in status…')
-                            : accountStatus?.reauthRequired
-                              ? (isZh ? '授权已失效，请重新登录' : 'Authorization expired. Sign in again.')
-                              : (isZh ? '未登录 OpenDesign' : 'Not signed in')}
-                      </span>
-                      <span
-                        className={
-                          accountStatus?.signedIn
-                            ? 'otv-sc-pill otv-sc-pill--success'
-                            : 'otv-sc-pill'
-                        }
-                      >
-                        {accountStatus?.signedIn
-                          ? isZh
-                            ? '已连接'
-                            : 'Connected'
-                          : isZh
-                            ? '本地 BYOK 模式'
-                            : 'Local BYOK'}
-                      </span>
-                      {plan && <span className="otv-sc-pill">{plan}</span>}
-                    </div>
-                    <div className="otv-sc-row-desc">
-                      {accountStatus?.signedIn
-                        ? [
-                            accountStatus.email,
-                            accountStatus.connectorVersion
-                              ? `vela CLI ${accountStatus.connectorVersion}`
-                              : undefined,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')
-                        : loginIncomplete
-                          ? (isZh ? '登录未完成，请重试。' : 'Sign-in incomplete. Please try again.')
-                          : isZh
-                            ? '使用 OpenDesign 浏览器授权（无需手动复制 API Key）'
-                            : 'Authorize in your browser via OpenDesign OAuth without managing API keys.'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="otv-sc-row-actions">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    loading={accountBusy}
-                    data-testid="account-refresh-btn"
-                    icon={accountBusy ? undefined : <RiRefreshLine size={13} aria-hidden="true" />}
-                    onClick={async () => {
-                      setAccountBusy(true);
-                      const updated = await refreshAccount(true);
-                      setAccountBusy(false);
-                      if (updated?.signedIn && (updated.billing || !updated.billingSyncWarning)) {
-                        const nextScope = formatWorkspaceScope(updated, isZh);
-                        const balText = updated.billing
-                          ? ` · ${formatUsd(updated.billing.balanceUsd)}`
-                          : '';
-                        pushToast(
-                          isZh
-                            ? `已同步：${nextScope.displayName}${balText}`
-                            : `Synced: ${nextScope.displayName}${balText}`,
-                          'success',
-                        );
-                      }
-                    }}
-                  >
-                    <span>{isZh ? '刷新' : 'Refresh'}</span>
-                  </Button>
-                  {accountStatus?.signedIn || accountLocked ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={!accountAction || accountBusy}
-                      title={accountAction ? undefined : t.app.hostSignOutUnavailable}
-                      icon={<RiLogoutBoxRLine size={13} aria-hidden="true" />}
-                      onClick={() => void logoutOpenDesign()}
-                    >
-                      <span>{isZh ? '退出登录' : 'Sign out'}</span>
-                    </Button>
-                  ) : (
-                    <LoginButton
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      disabled={!accountAction}
-                      title={accountAction ? undefined : t.app.hostSignInUnavailable}
-                      loading={accountBusy}
-                      data-testid="opendesign-login"
-                      icon={accountBusy ? undefined : <RiLoginBoxLine size={13} aria-hidden="true" />}
-                      onClick={() => void handleAccountLogin()}
-                    >
-                      <span>{isZh ? '登录 OpenDesign' : 'Sign in'}</span>
-                    </LoginButton>
-                  )}
-                </div>
-              </div>
-
-              {standalone && accountStatus?.signedIn && (
-                <div className="otv-sc-row" data-testid="account-workspace-row">
-                  <div className="otv-sc-row-info">
-                    <div className="otv-sc-detail-title-row">
-                      <span className="otv-sc-row-label">
-                        {isZh ? '计费工作区' : 'Billing workspace'}
-                      </span>
-                      <span
-                        className={scope.isTeam ? 'otv-sc-pill otv-sc-pill--accent' : 'otv-sc-pill'}
-                        data-testid="account-workspace-badge"
-                      >
-                        {scope.isTeam
-                          ? isZh
-                            ? `团队 · ${scope.displayName}`
-                            : `Team · ${scope.displayName}`
-                          : scope.kindLabel}
-                      </span>
-                    </div>
-                    <div className="otv-sc-row-desc">
-                      {accountStatus.workspaceConfirmationRequired ? <ConfirmBillingWorkspace disabled={accountBusy} /> : scope.isTeam
-                        ? isZh
-                          ? `当前所有 OpenDesign 生成与模型权限均归属团队工作区「${scope.displayName}」，独立于个人空间余额。`
-                          : `OpenDesign generations and model access are billed to team workspace “${scope.displayName}”, separate from personal balance.`
-                        : workspaces.some((w) => w.workspaceType === 'team')
-                          ? isZh
-                            ? '当前使用个人空间余额；若已在 OpenDesign 网页端切换到团队工作区，可在此直接选择并同步余额与模型。'
-                            : 'Currently using your personal workspace. Switch to any team workspace here to sync its balance and models.'
-                          : isZh
-                            ? '当前使用个人空间余额；如新加入团队工作区，可点击上方「刷新」同步列表。'
-                            : 'Currently using your personal workspace. Click Refresh after joining a team workspace.'}
-                    </div>
-                  </div>
-                  <div className="otv-sc-row-actions">
-                    {workspaces.length > 0 ? (
-                      <SelectDropdown
-                        size="lg"
-                        placement="bottom-end"
-                        disabled={accountBusy}
-                        style={{ minWidth: 210, maxWidth: 270 }}
-                        value={activeWorkspaceId}
-                        testId="account-workspace-select"
-                        ariaLabel={isZh ? '切换计费工作区' : 'Switch billing workspace'}
-                        onValueChange={async (nextWorkspaceId) => {
-                          if (!nextWorkspaceId || nextWorkspaceId === activeWorkspaceId) return;
-                          setAccountBusy(true);
-                          const updated = await selectOpenDesignWorkspace(nextWorkspaceId);
-                          setAccountBusy(false);
-                          if (updated) {
-                            const nextScope = formatWorkspaceScope(updated, isZh);
-                            const balText = updated.billing
-                              ? ` (${formatUsd(updated.billing.balanceUsd)})`
-                              : '';
-                            pushToast(
-                              isZh
-                                ? `已切换至${nextScope.kindLabel}「${nextScope.displayName}」${balText}`
-                                : `Switched to ${nextScope.kindLabel}: ${nextScope.displayName}${balText}`,
-                              'success',
-                            );
-                          }
-                        }}
-                        options={workspaces.map((ws) => ({
-                          value: ws.workspaceId,
-                          label: formatWorkspaceOptionLabel(ws, isZh),
-                        }))}
-                      />
-                    ) : (
-                      <span className="otv-sc-pill">{scope.displayName}</span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {!standalone && accountStatus?.signedIn && (
-                <HostedBillingSummary balanceTestId="account-cloud-balance" />
-              )}
-              {standalone && accountStatus?.signedIn && (
-                <div className="otv-sc-row" data-testid="account-balance-row">
-                  <div className="otv-sc-row-info">
-                    <div className="otv-sc-detail-title-row">
-                      <span className="otv-sc-row-label">
-                        {isZh ? '云端可用余额' : 'Cloud available balance'}
-                      </span>
-                      <span className="otv-sc-pill">
-                        {scope.isTeam
-                          ? isZh
-                            ? `${scope.displayName} 余额`
-                            : `${scope.displayName} wallet`
-                          : isZh
-                            ? '个人空间余额'
-                            : 'Personal wallet'}
-                      </span>
-                    </div>
-                    <div className="otv-sc-row-desc">
-                      {billing ? (
-                        [
-                          billing.subscriptionCreditsUsd !== undefined
-                            ? isZh
-                              ? `套餐额度 ${formatUsd(billing.subscriptionCreditsUsd)}`
-                              : `Subscription ${formatUsd(billing.subscriptionCreditsUsd)}`
-                            : undefined,
-                          billing.rechargeCreditsUsd !== undefined
-                            ? isZh
-                              ? `非订阅/充值额度 ${formatUsd(billing.rechargeCreditsUsd)}`
-                              : `Non-subscription ${formatUsd(billing.rechargeCreditsUsd)}`
-                            : undefined,
-                          billing.planStatus
-                            ? isZh
-                              ? `状态：${billing.planStatus}`
-                              : `Status: ${billing.planStatus}`
-                            : undefined,
-                          isZh ? '与画布本地项目估算花费独立统计' : 'Separate from local project estimates',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')
-                      ) : accountStatus.billingSyncWarning ? (
-                        isZh
-                          ? '暂时无法同步云端余额，请检查网络后点击「刷新」重试'
-                          : 'Could not sync cloud balance. Check connectivity and click Refresh.'
-                      ) : (
-                        isZh
-                          ? '点击上方「刷新」同步当前工作区云端余额与套餐信息'
-                          : 'Click Refresh above to sync live workspace balance and plan.'
-                      )}
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-end',
-                      gap: 'var(--od-space-2)',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <span
-                      data-testid="account-cloud-balance"
-                      style={{
-                        fontSize: 'var(--od-text-section)',
-                        fontWeight: 600,
-                        fontVariantNumeric: 'tabular-nums',
-                        color: 'var(--otv-text-1)',
-                      }}
-                    >
-                      {billing ? formatUsd(billing.balanceUsd) : '—'}
-                    </span>
-                    <span className="otv-sc-row-desc">
-                      {scope.isTeam
-                        ? isZh
-                          ? `团队 · ${scope.displayName}`
-                          : `Team · ${scope.displayName}`
-                        : isZh
-                          ? 'OpenDesign 云端余额'
-                          : 'OpenDesign cloud balance'}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {standalone && (!accountStatus?.signedIn || pricing) && (
-              <div className="otv-sc-row">
-                <div className="otv-sc-row-info">
-                  <div className="otv-sc-row-label">
-                    {isZh ? 'OpenDesign Go 控制台' : 'OpenDesign Go Console'}
-                  </div>
-                  <div className="otv-sc-row-desc">
-                    {isZh
-                      ? '前往官网查看账号额度、云端积分与会员套餐方案'
-                      : 'Open OpenDesign Go to view account quotas, cloud credits, and subscription plans.'}
-                  </div>
-                </div>
-                <WorkspaceBillingActions>
-                  <AttributedOutboundLink
-                    targetKind={accountStatus?.signedIn ? 'billing_plan' : 'go'}
-                    hookId="settings_account_console"
-                    area="settings_account"
-                    element={accountStatus?.signedIn ? 'open_console' : 'open_go'}
-                    variant="secondary"
-                    size="sm"
-                    testId="settings-opendesign-go-link"
-                    icon={<RiArrowRightUpLine size={13} aria-hidden="true" />}
-                  >
-                    <span>
-                      {accountStatus?.signedIn
-                        ? isZh
-                          ? '管理套餐与积分'
-                          : 'Manage billing'
-                        : isZh
-                          ? '访问 OpenDesign Go'
-                          : 'Open OpenDesign Go'}
-                    </span>
-                  </AttributedOutboundLink>
-                </WorkspaceBillingActions>
-              </div>
-              )}
-
-              <div className="otv-sc-row">
-                <div className="otv-sc-row-info">
-                  <div className="otv-sc-row-label">{isZh ? '模型供应商' : 'Model providers'}</div>
-                  <div className="otv-sc-row-desc">
-                    {isZh
-                      ? '查看官方账号模型或配置 AtlasCloud / fal.ai / OpenRouter 等自定义供应商'
-                      : 'Manage OpenDesign cloud models alongside your own AtlasCloud, fal.ai, and OpenRouter keys.'}
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSettingsSection('providers')}
-                >
-                  <span>{isZh ? '前往配置' : 'Open providers'}</span>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
     if (section === 'usage') {
       const scope = formatWorkspaceScope(accountStatus, isZh);
       const usageHeadline = !accountStatus
@@ -631,7 +268,7 @@ export function SettingsCenter() {
           <div className="otv-sc-page-inner otv-sc-page-inner--wide">
             <div className="otv-sc-page-header">
               <h1 className="otv-sc-page-title">
-                {isZh ? '订阅与用量' : 'Subscription & usage'}
+                {isZh ? '用量' : 'Usage'}
               </h1>
               <p className="otv-sc-page-desc">
                 {t.usage.subtitle}
@@ -748,8 +385,8 @@ export function SettingsCenter() {
               </h1>
               <p className="otv-sc-page-desc">
                 {isZh
-                  ? '为各项能力选择默认供应商与模型。账号模型与本地 BYOK 密钥可以协同工作。'
-                  : 'Choose a default Agent and model for each capability. Account models and BYOK keys work together.'}
+                  ? '为各项能力选择默认供应商与模型。'
+                  : 'Choose a default Agent and model for each capability.'}
               </p>
             </div>
 
@@ -1452,7 +1089,7 @@ export function SettingsCenter() {
             <div className="otv-sc-page-header">
               <h1 className="otv-sc-page-title">{isZh ? '帮助' : 'Help'}</h1>
               <p className="otv-sc-page-desc">
-                {isZh ? '文档、问题排查与社区支持入口。' : 'Documentation, troubleshooting, and community support.'}
+                {isZh ? '文档与问题排查。' : 'Documentation and troubleshooting.'}
               </p>
             </div>
 
@@ -1460,13 +1097,8 @@ export function SettingsCenter() {
               {[
                 {
                   href: `${OPENTV_GITHUB_REPOSITORY}#readme`,
-                  label: isZh ? `${BRAND.displayName} 使用指南与案例` : `${BRAND.displayName} Guide & Examples`,
+                  label: isZh ? '原项目的使用指南与案例' : 'Original project guide & examples',
                   description: isZh ? '了解短剧/漫剧无限画布管线、1/10 成本模型选型与 MCP 接入方式' : 'Learn infinite-canvas drama pipelines, 1/10th-cost model routing, and MCP setup.',
-                },
-                {
-                  href: `${OPENTV_GITHUB_REPOSITORY}/issues`,
-                  label: isZh ? '提交 Issue / 反馈建议' : 'Report an issue',
-                  description: isZh ? '在 GitHub 上提交 Bug 报告或新模型适配需求' : 'File a bug report or request new multimodal model integrations on GitHub.',
                 },
               ].map(({ href, label, description }) => (
                 <a key={href} href={href} target="_blank" rel="noreferrer"
@@ -1480,11 +1112,6 @@ export function SettingsCenter() {
                   <RiArrowRightUpLine size={15} color="var(--otv-text-3)" />
                 </a>
               ))}
-              <div className="otv-sc-row">
-                <span className="otv-sc-row-label">{t.app.community}</span>
-                <CommunityChat />
-              </div>
-
               {host.surface === 'desktop' && host.available(diagnostics) && (
                 <div className="otv-sc-row">
                   <div className="otv-sc-row-info">
@@ -1610,6 +1237,19 @@ export function SettingsCenter() {
             <div className="otv-sc-row">
               <span className="otv-sc-row-label">{isZh ? '开源协议' : 'License'}</span>
               <span className="otv-sc-row-desc">Apache License 2.0</span>
+            </div>
+            <div className="otv-sc-row" data-testid="upstream-credit">
+              <span className="otv-sc-row-label">{isZh ? '原项目' : 'Original project'}</span>
+              <span className="otv-sc-row-desc">
+                <a href={OPENTV_GITHUB_REPOSITORY} target="_blank" rel="noreferrer">nexu-io/opentv</a>
+                {' · Copyright 2026 OpenTV Contributors (OpenDesign)'}
+              </span>
+            </div>
+            <div className="otv-sc-row">
+              <span className="otv-sc-row-label">{isZh ? '这个版本' : 'This edition'}</span>
+              <span className="otv-sc-row-desc">
+                {isZh ? '非官方的免费修改版，和原公司没有隶属关系' : 'Unofficial free modified edition, not affiliated with the original publisher'}
+              </span>
             </div>
           </div>
         </div>

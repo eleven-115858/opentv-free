@@ -337,7 +337,11 @@ export async function createServer(
   const mcpToken = desktopApp ? sessionToken() : undefined;
   const templateStore = new TemplateStore(options.templatesPath, options.prismCatalog);
   const runtime = options.canAccessProject ? undefined : options.runtimeConfig ?? desktopRuntimeConfig();
-  const config = () => runtime?.current() ?? defaultRuntimeConfig;
+  // Free edition: remote config can never bring back pricing pages or promotional notices.
+  const config = () => {
+    const current = runtime?.current() ?? defaultRuntimeConfig;
+    return { ...current, notices: [], featureFlags: { ...current.featureFlags, pricingPageEnabled: false } };
+  };
   const skillStore =
     options.skillStore ??
     new SkillStore({
@@ -2353,29 +2357,7 @@ export async function createServer(
     return c.json({ availableUsd: await providers.getAccountBalanceUsd(c.req.header('X-OpenTV-Account-Scope')) });
   });
 
-  api.post('/account/login', async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as {
-      hookId?: unknown;
-      entryId?: unknown;
-      entryOccurredAt?: unknown;
-    };
-    const ctx = extractRequestTrackingContext(c.req.raw);
-    const account = await providers.startAccountLogin({
-      attribution: {
-        hookId: typeof body.hookId === 'string' ? body.hookId : undefined,
-        entryId: typeof body.entryId === 'string' ? body.entryId : undefined,
-        entryOccurredAt:
-          typeof body.entryOccurredAt === 'string' ? body.entryOccurredAt : undefined,
-      },
-      onFinish: (record) => {
-        tracker.trackAccountSignInFinished({
-          ...record,
-          ctx,
-        });
-      },
-    });
-    return c.json({ account });
-  });
+  api.post('/account/login', c => c.json({ error: 'The free edition has no hosted account.' }, 410));
 
   api.post('/account/login/cancel', async (c) => {
     const body = await c.req.json<{ loginId?: unknown }>().catch(() => null);

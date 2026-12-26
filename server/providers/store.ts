@@ -527,14 +527,6 @@ function buildDefaultProviders(): ProviderConfig[] {
   const now = new Date().toISOString();
   const list: ProviderConfig[] = [
     {
-      id: 'opendesign-account',
-      kind: 'opendesign-account',
-      name: 'OpenDesign',
-      enabled: true,
-      notes: 'Official account · Uses @powerformer/vela-cli OAuth session when signed in.',
-      updatedAt: now,
-    },
-    {
       id: 'atlascloud',
       kind: 'atlascloud',
       name: 'AtlasCloud',
@@ -765,7 +757,8 @@ export class ProviderService {
       const existing = byId.get(def.id);
       byId.set(def.id, existing ? withDefaultKey(existing, def) : def);
     }
-    return [...byId.values()];
+    // Free edition: ignore a hosted account saved by the official app.
+    return [...byId.values()].filter(provider => provider.kind !== 'opendesign-account');
   }
 
   async listProviders(): Promise<ProviderConfig[]> {

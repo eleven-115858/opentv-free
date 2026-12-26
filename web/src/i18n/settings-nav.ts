@@ -21,7 +21,7 @@ export const settingsNav = {
       },
       items: {
         account: '账号',
-        usage: '订阅与用量',
+        usage: '用量',
         providers: '模型供应商',
         'local-h3': '本地视频 H3',
         openskydive: 'OpenSkydive',
@@ -36,7 +36,7 @@ export const settingsNav = {
       },
       keywords: {
         account: 'account login opendesign oauth profile 账号 登录',
-        usage: 'subscription & usage billing plan credits cost 订阅与用量 订阅 用量 积分',
+        usage: 'usage cost 用量 花费',
         providers: 'model providers models atlascloud fal wavespeed openai byok api key 模型供应商 供应商 模型',
         'local-h3': localH3Keywords,
         openskydive: 'openskydive opendive voice vision dexter qwen vl mlx 语音 操控 看屏 本地模型 权限',
@@ -83,7 +83,7 @@ export const settingsNav = {
       },
       keywords: {
         account: 'account login opendesign oauth profile 账号 登录',
-        usage: 'subscription & usage billing plan credits cost 订阅与用量 订阅 用量 积分',
+        usage: 'usage cost 用量 花费',
         providers: 'model providers models atlascloud fal wavespeed openai byok api key 模型供应商 供应商 模型',
         'local-h3': localH3Keywords,
         openskydive: 'openskydive opendive voice vision dexter qwen vl mlx 语音 操控 看屏 本地模型 权限',

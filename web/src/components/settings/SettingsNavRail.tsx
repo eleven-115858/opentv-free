@@ -37,7 +37,6 @@ const NAV_GROUPS: NavGroupDef[] = [
   {
     id: 'personal',
     items: [
-      { id: 'account', icon: RiUserLine },
       { id: 'usage', icon: RiBankCardLine },
     ],
   },

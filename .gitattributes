@@ -43,3 +43,5 @@ examples/short-drama-neon-rain/final.mp4 -filter binary
 # od-harness: generated skill copies
 /.agents/skills/od-*/** linguist-generated=true -text
 /.claude/skills/od-*/** linguist-generated=true -text
+
+*.bat text eol=crlf

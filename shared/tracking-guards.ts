@@ -7,9 +7,13 @@ const LOOPBACK_HOSTS = /* @__PURE__ */ new Set(['127.0.0.1', 'localhost', '[::1]
 const AUTOMATED_USER_AGENT_RE =
   /\b(?:HeadlessChrome|Playwright|Puppeteer|PhantomJS|SlimerJS|Selenium|WebDriver|Cypress)\b/i;
 
+const FREE_EDITION: boolean = true;
+
 export function isTelemetryForceDisabled(
   env: Readonly<Record<string, string | undefined>>,
 ): boolean {
+  // Free edition: usage data is never sent to the upstream publisher.
+  if (FREE_EDITION) return true;
   const rawTelemetry = env.OPENTV_TELEMETRY?.trim().toLowerCase();
   if (rawTelemetry === '0' || rawTelemetry === 'false' || rawTelemetry === 'off') {
     return true;

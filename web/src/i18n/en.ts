@@ -185,7 +185,7 @@ export const en = {
     assets: 'Assets',
     mcp: 'Connect apps',
     plugins: 'Plugins',
-    community: 'Community',
+    community: 'Resources',
     academy: 'Academy',
     featured: 'Templates',
     challenge: 'Creator Challenge',

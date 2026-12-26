@@ -1128,7 +1128,7 @@ interface StoreHost {
 // Project bundles include drafts, even when there is no rendered media to stitch.
 export const canOpenExport = (state: AppState) => Boolean(state.getActiveCanvas()?.nodes.length);
 export const showPricing = (state: AppState) => state.standalone
-  ? state.runtimeConfig.featureFlags.pricingPageEnabled : state.billing.available;
+  ? false : state.billing.available;
 export const showAccountAction = (state: AppState) => state.accountStatus?.signedIn ? state.canLogout : state.canLogin;
 export const planLabel = (state: AppState) =>
   state.standalone ? state.accountStatus?.plan ?? state.accountStatus?.billing?.planTier
@@ -1475,7 +1475,7 @@ function createAppStore(
     const local = !mountedBuild && next === standalone;
     store.setState({
       standalone: local,
-      canLogin: Boolean(next.auth?.login),
+      canLogin: false,
       canLogout: Boolean(next.auth?.logout),
       accountStatus: null,
       loginNotice: undefined,
@@ -1711,7 +1711,7 @@ function createAppStore(
   loginIncomplete: false,
   standalone: true,
   runtimeConfig: initialRuntimeConfig(),
-  canLogin: true,
+  canLogin: false,
   canLogout: true,
   billing: { available: false },
   modelDefaults: {},
@@ -3846,7 +3846,8 @@ function createAppStore(
   },
 
   loginOpenDesign: shareLogin<Parameters<AppState['loginOpenDesign']>[0]>(get, async (opts) => {
-    if (!capabilities.auth?.login) return false;
+    // Free edition: there is no hosted account.
+    if (!get().canLogin || !capabilities.auth?.login) return false;
     const localLogin = !mountedBuild && get().standalone;
     const hookId: OpenTvHookId = opts?.hookId ?? 'settings_account_signin';
     const entryId = parseTrackingUuid(opts?.entryId) ?? createTrackingEntryId();

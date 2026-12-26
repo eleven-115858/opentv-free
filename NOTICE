@@ -95,3 +95,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+Modified edition notice
+================================================================================
+
+This repository is an unofficial modified edition of https://github.com/nexu-io/opentv.
+Changes are listed in CHANGES.md. It is not affiliated with or endorsed by the
+original authors. extras/h3-cloud-gpu is a separate program under AGPL-3.0.
+The @powerformer/vela-cli connector described above is not included in this edition.

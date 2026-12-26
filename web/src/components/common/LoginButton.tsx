@@ -1,15 +1,6 @@
-import { Button, type ButtonProps } from 'open-design-ui/button';
-import { loginInProgress } from '../../store/login-poll';
-import { useAppStore } from '../../store/useAppStore';
-import { useI18n } from '../../store/useI18n';
+import type { ButtonProps } from 'open-design-ui/button';
 
-export function LoginButton({ children, loading, labelClassName, ...props }: ButtonProps & { labelClassName?: string }) {
-  const busy = useAppStore(loginInProgress);
-  const t = useI18n();
-  const label = busy ? t.login.busy : children;
-  return (
-    <Button {...props} loading={busy || loading} aria-label={busy ? t.login.busy : props['aria-label']}>
-      {labelClassName ? <span className={labelClassName}>{label}</span> : label}
-    </Button>
-  );
+// Free edition: there is no hosted account to sign in to.
+export function LoginButton(_props: ButtonProps & { labelClassName?: string }) {
+  return null;
 }

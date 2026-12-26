@@ -48,7 +48,13 @@ export interface AttributedOutboundLinkProps<A extends UiClickArea = UiClickArea
   readonly children: ReactNode;
 }
 
-export function AttributedOutboundLink<A extends UiClickArea>({
+// Free edition: never link to pricing, subscription or top-up pages.
+export function AttributedOutboundLink<A extends UiClickArea>(props: AttributedOutboundLinkProps<A>) {
+  const target: string = props.targetKind;
+  return target === 'pricing' || target.startsWith('billing_') ? null : <OutboundLink {...props} />;
+}
+
+function OutboundLink<A extends UiClickArea>({
   targetKind: requestedTarget,
   billingUrl: override,
   onOpenExternal,

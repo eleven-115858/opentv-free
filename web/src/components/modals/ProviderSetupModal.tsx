@@ -316,20 +316,20 @@ export function ProviderSetupModal({ pendingAction }: ProviderSetupModalProps) {
       : 'Signed in to OpenDesign'
     : pendingAction?.kind === 'home-launch'
       ? isZh
-        ? '登录后开始创作'
-        : 'Sign in to start creating'
+        ? '先连接模型，再开始创作'
+        : 'Connect a model to start creating'
       : pendingAction?.kind === 'agent-message'
         ? isZh
-          ? '登录后继续对话'
-          : 'Sign in to continue'
+          ? '先连接模型，再继续对话'
+          : 'Connect a model to continue'
         : pendingAction?.kind === 'run-workflow'
           ? isZh
-            ? '登录后运行工作流'
-            : 'Sign in to run workflow'
+            ? '先连接模型，再运行工作流'
+            : 'Connect a model to run the workflow'
           : pendingAction?.kind === 'run-node'
             ? isZh
-              ? '登录后运行当前节点'
-              : 'Sign in to run this node'
+              ? '先连接模型，再运行当前节点'
+              : 'Connect a model to run this node'
             : isZh
               ? '连接模型以开始创作'
               : 'Connect models to start creating';
@@ -374,11 +374,11 @@ export function ProviderSetupModal({ pendingAction }: ProviderSetupModalProps) {
         : 'Your account is connected. You can run multimodal models anytime.'
     : pendingAction
       ? isZh
-        ? `完成登录后将保留${targetSummary}，可直接继续运行。`
-        : `Sign in to keep ${targetSummary} and continue right away.`
+        ? `${targetSummary}已保留，填好密钥后可直接继续。`
+        : `We kept ${targetSummary}. Add a key to continue.`
       : isZh
-        ? '登录账号即可直接调用创作模型，无需手动配置密钥。'
-        : 'Sign in to run creative models right away without managing keys.';
+        ? '填自己的 API 密钥，或接入本地视频模型。'
+        : 'Add your own API key or connect a local video model.';
 
   return (
     <ModalDialog
@@ -472,39 +472,6 @@ export function ProviderSetupModal({ pendingAction }: ProviderSetupModalProps) {
             </div>
           ) : (
             <>
-              {/* Primary Path: OpenDesign Account (flat on modal surface, no nested box) */}
-              {!ark && <div
-                className="otv-setup-primary"
-                data-testid="provider-setup-opendesign-card"
-              >
-                <div className="otv-setup-primary-actions">
-                  <LoginButton
-                    type="button"
-                    variant="primary"
-                    size="md"
-                    className="w-full"
-                    disabled={!canLogin}
-                    title={canLogin ? undefined : t.app.hostSignInUnavailable}
-                    loading={signingIn}
-                    onClick={() => void handleOpenDesignSignIn()}
-                    data-testid="provider-setup-signin-btn"
-                  >
-                    <span>{isZh ? '一键登录 OpenDesign' : 'Sign in with OpenDesign'}</span>
-                  </LoginButton>
-
-                  <p className="otv-setup-primary-hint">
-                    {isZh
-                      ? '免配 Key，1 个账号调用全模态模型，可随时与自有 Key 混用'
-                      : 'Zero-key access to all modalities; mix with your own keys anytime.'}
-                  </p>
-                </div>
-              </div>}
-
-              {/* Secondary Paths */}
-              {!ark && <div className="otv-setup-divider" role="separator">
-                <span>{isZh ? '或其他方法' : 'Or use another option'}</span>
-              </div>}
-
               <div className="otv-setup-alt-list">
                 <div className="otv-setup-alt-row" data-testid="provider-setup-byok-card">
                   <div className="otv-setup-alt-info">

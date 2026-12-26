@@ -57,7 +57,6 @@ import { FeaturedTemplateWall } from './FeaturedTemplateWall';
 import { HomeImportMenu } from './HomeImportMenu';
 import { homePrompt } from './homePrompt';
 import { HomeExamples } from './HomeExamples';
-import { HomeSeedanceBanner } from './HomeSeedanceBanner';
 import { ProjectListNotice } from './ProjectListNotice';
 import { RecentProjects } from './RecentProjects';
 
@@ -1309,7 +1308,6 @@ export function HomeView() {
         </div>
       </section>
 
-      <HomeSeedanceBanner busy={busy} openingCaseId={openingCaseId} onOpeningChange={setOpeningCaseId} />
       <FeaturedTemplateWall busy={busy} openingCaseId={openingCaseId} onOpeningChange={setOpeningCaseId} />
     </div>
   );
