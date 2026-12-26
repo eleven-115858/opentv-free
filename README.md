@@ -27,7 +27,10 @@ Mac / Linux：`npm install && npm run build && npm start`。
 **软件免费，模型不一定免费**：用别家的 API 出图、出视频，费用由那一家收。
 
 ## 还没做的
-- 只试过从源码启动的网页版。`desktop/` 里的桌面安装包还没改，现在打不出来。
+- 只在 Windows 上试过从源码启动的网页版。`desktop/` 里的桌面安装包还没改，现在打不出来。
+
+## 遇到问题
+这是个人改的版本，原公司不负责，请别去找他们反馈。
 
 ## 许可证
 沿用原项目的 [Apache-2.0](LICENSE)，原来的版权说明在 [NOTICE](NOTICE)，原来的英文说明在 [README.upstream.md](README.upstream.md)。

@@ -14,6 +14,7 @@
 | 使用统计上报 | `shared/tracking-guards.ts` |
 | 不开源的 `@powerformer/vela-cli`、`@powerformer/prism-client` | `package.json` `server/pricing-client.ts` |
 | 原公司的自动发布流程 | `.github/workflows/`（已删） |
+| 原公司的维护人名单、问题模板、投稿和安全联系方式 | `.github/` `CONTRIBUTING.md` `CODE_OF_CONDUCT.md` `SECURITY.md`（已删） |
 
 ## 加上的
 - `extras/h3-cloud-gpu/`：云显卡对接工具，单独按 AGPL-3.0 开源。
@@ -22,3 +23,6 @@
 
 ## 没动的
 `LICENSE` 原样保留；`NOTICE` 原文保留，只在末尾加了一段修改说明。代码里还留着一些不会再用到的付费相关代码。
+
+## 测试
+原项目自带的测试没有跟着改。测登录、付费、统计、官方发布流程的那些，在这个版本里会失败。
