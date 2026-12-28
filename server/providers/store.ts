@@ -601,6 +601,29 @@ function buildDefaultProviders(): ProviderConfig[] {
       notes: 'Google Gemini multimodal language models via OpenAI-compatible endpoint.',
       updatedAt: now,
     },
+    // Free edition: ready-made entries, so only the API key is left to fill in.
+    {
+      id: 'volcengine-ark',
+      kind: 'openai-compatible',
+      name: '豆包（火山引擎）',
+      enabled: false,
+      baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+      notes: 'Doubao text and Seedream image models. Activate each model in the Volcengine Ark console first.',
+      updatedAt: now,
+    },
+    {
+      id: 'dashscope',
+      kind: 'openai-compatible',
+      name: '千问（阿里云百炼）',
+      enabled: false,
+      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      customModels: ['qwen-image-3.0-pro', 'qwen-image-3.0', 'qwen-image-2.1-pro', 'qwen-image-2.1-turbo'].map(id => ({
+        id, name: id, displayName: id, modality: 'image' as const, categories: [], costTier: 'standard' as const,
+        providerId: 'dashscope', providerKind: 'openai-compatible' as const,
+      })),
+      notes: 'Qwen text and image models (Beijing region key).',
+      updatedAt: now,
+    },
     {
       id: 'deepseek',
       kind: 'openai-compatible',
@@ -1035,7 +1058,8 @@ export class ProviderService {
       const next: ProviderConfig = {
         id, kind,
         name: input.name?.trim() || prev?.name || id,
-        enabled: input.enabled ?? prev?.enabled ?? true,
+        // Free edition: the first key turns the ready-made Doubao and Qwen entries on.
+        enabled: input.enabled ?? ((id === 'volcengine-ark' || id === 'dashscope') && nextApiKey && !prev?.apiKey ? true : prev?.enabled ?? true),
         ...(nextBaseUrl ? { baseUrl: nextBaseUrl } : {}),
         ...(nextApiKey ? { apiKey: nextApiKey } : {}),
         ...(input.defaultTextModel !== undefined ? { defaultTextModel: input.defaultTextModel } : prev?.defaultTextModel ? { defaultTextModel: prev.defaultTextModel } : {}),

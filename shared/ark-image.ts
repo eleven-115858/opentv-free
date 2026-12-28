@@ -41,12 +41,31 @@ export function arkImageFeatures(model: string, custom?: ModelDescriptor) {
   };
 }
 
+// Free edition: Qwen image models on Alibaba Cloud take reference images as a
+// JSON `image` field on /images/generations and reject /images/edits.
+export function qwenImageProfile(model: string, baseUrl = '') {
+  const host = URL.parse(baseUrl)?.hostname ?? '';
+  if (!/^(?:dashscope(?:-[a-z]+)?|[\w-]+\.[\w-]+\.maas)\.aliyuncs\.com$/i.test(host)) return;
+  if (/^qwen-image-3\.0(?:-pro)?$/i.test(model)) return { maxInputImages: 3 };
+  if (/^qwen-image-2\.1-(?:pro|turbo)$/i.test(model)) return { maxInputImages: 10 };
+}
+
+// The documented pixel area is 512x512 to 2048x2048.
+function qwenImageSize(ratio: string, resolution?: string) {
+  const [x, y] = ratio.split(':').map(Number);
+  if (!(x > 0 && y > 0) || x / y > 8 || y / x > 8) return { error: `Qwen image does not support ${ratio}. 千问不支持这个画幅。` };
+  const side = /^(?:2k|4k)$/i.test(resolution?.trim() ?? '') ? 2048 : 1024;
+  const fit = (part: number) => Math.floor(side * Math.sqrt(part) / 16) * 16;
+  return { size: `${fit(x / y)}x${fit(y / x)}` };
+}
+
 // An image-like name classifies output only. Unknown deployments require
 // an explicit editing protocol in the channel's manual model configuration.
-export function standardImageFeatures(id: string, declared: CompatibleModelDeclaration = {}, manual = false) {
-  const known = standardGptImage(id);
-  const protocol = declared.protocol ?? (known ? 'openai-images-edit' : 'images');
-  const limit = Math.min(16, declared.maxInputImages ?? 16);
+export function standardImageFeatures(id: string, declared: CompatibleModelDeclaration = {}, manual = false, baseUrl = '') {
+  const qwen = qwenImageProfile(id, baseUrl);
+  const known = standardGptImage(id) || Boolean(qwen);
+  const protocol = qwen ? 'openai-images-edit-json' : declared.protocol ?? (known ? 'openai-images-edit' : 'images');
+  const limit = Math.min(qwen?.maxInputImages ?? 16, declared.maxInputImages ?? 16);
   const edit = (known || manual) && (protocol === 'openai-images-edit' || protocol === 'openai-images-edit-json') &&
     declared.supportsImageEdits !== false && declared.supportsReferenceImages !== false && Number.isInteger(limit) && limit > 0;
   return {
@@ -108,11 +127,12 @@ export function compatibleImageSpec(
         descriptor.providerKind !== 'openai-compatible' || descriptor.providerId !== providerId)) {
       return { error: 'Image model unavailable on this endpoint.' };
     }
-    const fallback = standardImageFeatures(model);
+    const qwen = qwenImageProfile(model, baseUrl);
+    const fallback = standardImageFeatures(model, {}, false, baseUrl);
     const modes = descriptor?.supportedModes ?? fallback.supportedModes;
     const protocol = descriptor?.compatible?.protocol ?? fallback.protocol;
     const edit = protocol === 'openai-images-edit-json' ? 'json' : protocol === 'openai-images-edit' ? 'multipart' : undefined;
-    const max = Math.min(16, descriptor?.capabilities?.maxInputImages ?? 16);
+    const max = Math.min(qwen?.maxInputImages ?? 16, descriptor?.capabilities?.maxInputImages ?? 16);
     if (!modes.includes(required) || required === 'upscale' || (required === 'image-to-image' &&
         (!edit || descriptor?.supportsReferenceImages === false || descriptor?.capabilities?.supportsImageEdits === false ||
           !Number.isInteger(max) || max < 1))) {
@@ -120,7 +140,8 @@ export function compatibleImageSpec(
     }
     const editing = required === 'image-to-image';
     if (editing && count !== undefined && count > max) return { error: `${model} supports at most ${max} images.` };
-    const output = relayImageSize(model, descriptor, editing, ratio, params.resolution);
+    const output: { size?: string; error?: string } = qwen ? (ratio === 'auto' ? {} : qwenImageSize(ratio, params.resolution))
+      : relayImageSize(model, descriptor, editing, ratio, params.resolution);
     if (output.error) return output;
     if (editing && count === 0) return { inputError: 'Image editing requires a source image.' };
     return {

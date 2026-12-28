@@ -16,13 +16,13 @@
 改了哪些文件见 [CHANGES.md](CHANGES.md)。画布、智能导演、模板、技能、导出都还在。
 
 ## 怎么用（Windows）
-1. 装 [Node.js](https://nodejs.org/) 22.19 或更新。
-2. 装 FFmpeg：在终端里运行 `winget install Gyan.FFmpeg`，装完重开窗口。
-3. 点本页的 **Code → Download ZIP**，解压。
-4. 双击 `启动.bat`。第一次要下载和编译，会比较久；好了会自动打开 http://127.0.0.1:41730 。黑窗口别关。
-5. 在设置 → 模型供应商里填自己的 API 密钥。密钥只存在你自己电脑上。
+1. 点本页绿色的 **Code → Download ZIP**，解压。
+2. 双击 `启动.bat`。第一次会自动下载 Node.js、FFmpeg 和组件，再编译，要几分钟，黑窗口别关。好了会自动打开 http://127.0.0.1:41730 。
+3. 在设置 → 模型供应商里填自己的 API 密钥。密钥只存在你自己电脑上。
 
-Mac / Linux：`npm install && npm run build && npm start`。
+Node.js 和 FFmpeg 只放在解压出来的 `runtime` 文件夹里，不改系统设置；电脑上已经装过就直接用。不想用了，关掉黑窗口，删掉整个文件夹就行（你的项目在 `OpenTVProjects`，设置和密钥在 `.opentv\free`，都在用户文件夹里，要另外删；密钥是明文存的，别把里面的 `config.json` 发给别人）。
+
+Mac / Linux：先装 Node.js 22.19+ 和 FFmpeg，再运行 `npm install && npm run build && npm start`。
 
 **软件免费，模型不一定免费**：用别家的 API 出图、出视频，费用由那一家收。
 

@@ -1,4 +1,4 @@
-import { compatibleImageSpec } from './ark-image.ts';
+import { compatibleImageSpec, qwenImageProfile } from './ark-image.ts';
 import { connectedImageAssets } from './node-validation.ts';
 import type { CanvasDocument, CanvasNode, ModelDescriptor, ProviderConfig, StoryEntity } from './types.ts';
 
@@ -18,7 +18,7 @@ export function maskDestination(provider?: ProviderConfig, model?: ModelDescript
       !model.compatible || !provider.baseUrl) return;
   const endpoint = URL.parse(provider.baseUrl);
   if (!endpoint || !['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password ||
-      endpoint.search || endpoint.hash) return;
+      endpoint.search || endpoint.hash || qwenImageProfile(model.id, provider.baseUrl)) return;
   const { edit } = compatibleImageSpec(provider.id, provider.baseUrl, model, { mode: 'image-to-image' }, 1);
   if (!edit) return;
   const baseUrl = endpoint.origin + endpoint.pathname.replace(/\/+$/, '');

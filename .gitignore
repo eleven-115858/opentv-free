@@ -16,3 +16,4 @@ desktop/release/
 desktop/.media/
 desktop/.media-src/
 desktop/.h3-cache/
+/runtime/

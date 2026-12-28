@@ -317,7 +317,7 @@ function resolveModel(
     const modes = requested?.map(canonicalizeImageMode);
     const standard = !ark && standardImageFeatures(id, {
       ...declared, maxInputImages: Math.min(declared.maxInputImages ?? 16, row?.maxInputImages ?? 16),
-    }, Boolean(manualProtocol(manual)));
+    }, Boolean(manualProtocol(manual)), baseUrl);
     if (standard) info.protocol = standard.protocol;
     const features = standard || arkImageFeatures(id, {
       ...model, supportedModes: undefined, supportsReferenceImages: declared.supportsReferenceImages,

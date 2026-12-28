@@ -20,7 +20,7 @@ import { arkVideoModes, isArkProvider, isRunwayEndpoint } from '../../shared/com
 import { readCompatibleCatalog } from '../../shared/compatible-capabilities.ts';
 import { customGptSize } from '../../shared/image-ratios.ts';
 import { sendSizedImage } from './compatible-image-size.ts';
-import { compatibleImageSpec } from '../../shared/ark-image.ts';
+import { compatibleImageSpec, qwenImageProfile } from '../../shared/ark-image.ts';
 import type { ModelDescriptor, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure } from '../../shared/provider-errors.ts';
 import { NodeValidationError, normalizeVideoMode } from '../../shared/node-validation.ts';
@@ -583,7 +583,9 @@ export async function generateCompatibleImage(opts: ImageGenerationRequest & {
   const optionalSize = output.size && !isArkProvider(opts.providerId ?? '', baseUrl) && !customGptSize(opts.descriptor?.id ?? opts.model);
   const prompt = refs.length && !opts.prompt.trim() ? 'Enhance details while preserving the original subject and composition.' : opts.prompt;
   if (opts.resolvedMask && (!edit || !refs.length || !opts.resolvedMask.path)) throw new Error('A mask requires an image edit.');
-  if (edit) {
+  const qwen = qwenImageProfile(opts.model, baseUrl);
+  if (qwen && opts.resolvedMask) throw new Error('Qwen image does not support masks. 千问出图不支持局部重绘。');
+  if (edit && !qwen) {
     const endpoint = URL.parse(baseUrl);
     if (!endpoint || !['https:', 'http:'].includes(endpoint.protocol) || endpoint.username || endpoint.password ||
         endpoint.search || endpoint.hash || (opts.descriptor && opts.descriptor.id !== opts.model)) {
@@ -621,6 +623,24 @@ export async function generateCompatibleImage(opts: ImageGenerationRequest & {
     ...(images.length && { image: images.length === 1 ? images[0] : images }),
     ...output, size, ...(opts.n ? { n: opts.n } : {}),
   });
+  if (qwen) {
+    // Free edition: dashscope.aliyuncs.com has no /images/generations (404), only
+    // workspace hosts do. The native endpoint answers on both, so Qwen uses that.
+    const res = await compatibleFetch(`${new URL(baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`, {
+      method: 'POST', signal, redirect: 'error',
+      headers: compatHeaders(opts.apiKey, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        model: opts.model,
+        input: { messages: [{ role: 'user', content: [...images.map(image => ({ image })), { text: prompt }] }] },
+        parameters: { ...(output.size && { size: output.size.replace('x', '*') }), n: opts.n || 1, watermark: false },
+      }),
+    });
+    if (!res.ok) throw new Error(`Qwen image failed (HTTP ${res.status}): ${compatibleErrorDetail(await readErrorBody(res), opts.apiKey)}`);
+    const reply = await res.json().catch(() => undefined) as { output?: { choices?: Array<{ message?: { content?: Array<{ image?: string }> } }> } } | undefined;
+    const data = (reply?.output?.choices ?? []).flatMap(choice => choice.message?.content ?? [])
+      .flatMap(item => typeof item.image === 'string' ? [{ url: item.image }] : []);
+    return generationResults(Response.json({ data }), opts.signal);
+  }
   const res = await sendSizedImage(body => compatibleFetch(`${baseUrl}/images/generations`, {
     method: 'POST', body, signal,
     redirect: images.length || opts.apiKey ? 'error' : 'follow',
